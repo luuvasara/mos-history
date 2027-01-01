@@ -1,0 +1,23 @@
+#!/bin/bash
+# Functions MOS calls for the History plugin (name: see name.sh).
+# MOS starts plugins at boot with a short PATH; the program is named in full.
+export PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# The sampler is a program of its own that stays; `start` returns at once.
+mos_start() {
+	/usr/bin/plugins/mos-history start
+}
+
+install() {
+	/usr/bin/plugins/mos-history start
+}
+
+plugin_update() {
+	/usr/bin/plugins/mos-history restart
+}
+
+# The sampler stops and what is in memory goes. A history file that was saved in
+# a folder on a pool stays there.
+uninstall() {
+	/usr/bin/plugins/mos-history remove
+}
