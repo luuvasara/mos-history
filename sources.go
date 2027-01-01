@@ -6,9 +6,11 @@ package main
 // to the drive when read, so they are never asked.
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"math"
 	"os"
@@ -303,9 +305,22 @@ func marks(kind string, feature map[string]any, key string) (low, high, crit *fl
 // sensorReadings turns the answer of `sensors -j` into readings, named and
 // scaled as MOS's sensor settings say.
 func sensorReadings(raw []byte, set map[string][]mapping) ([]reading, error) {
-	var tree map[string]map[string]any
-	if err := json.Unmarshal(raw, &tree); err != nil {
-		return nil, fmt.Errorf("the answer of sensors cannot be read: %w", err)
+	// Asked for several chips by name, sensors prints one JSON object per name,
+	// one after the other, and an empty one for a name it does not find.
+	tree := map[string]map[string]any{}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	for n := 0; ; n++ {
+		var part map[string]map[string]any
+		err := dec.Decode(&part)
+		if err == io.EOF && n > 0 {
+			break
+		}
+		if err != nil {
+			return nil, fmt.Errorf("the answer of sensors cannot be read: %w", err)
+		}
+		for chip, features := range part {
+			tree[chip] = features
+		}
 	}
 	var out []reading
 	// Where a name is ours and not the user's, the chip it came from.

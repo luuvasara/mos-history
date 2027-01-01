@@ -464,8 +464,9 @@ func hwmon(t *testing.T, w, n, name, device string) {
 	}
 }
 
-const sensorsOut = `{"coretemp-isa-0000":{"Adapter":"ISA adapter","Package id 0":{"temp1_input":45.000,"temp1_max":80.000,"temp1_crit":100.000},"Odd":{"temp2_input":65261.850,"temp2_max":65261.850}},
-"nct6775-isa-0290":{"fan1":{"fan1_input":900.000,"fan1_min":300.000},"in0":{"in0_input":1.000,"in0_min":0.000,"in0_max":1.700},"+12V":{"in1_input":1.000,"in1_min":0.900,"in1_max":1.100}}}`
+const sensorsOut = `{"coretemp-isa-0000":{"Adapter":"ISA adapter","Package id 0":{"temp1_input":45.000,"temp1_max":80.000,"temp1_crit":100.000},"Odd":{"temp2_input":65261.850,"temp2_max":65261.850}}}
+{}
+{"nct6775-isa-0290":{"fan1":{"fan1_input":900.000,"fan1_min":300.000},"in0":{"in0_input":1.000,"in0_min":0.000,"in0_max":1.700},"+12V":{"in1_input":1.000,"in1_min":0.900,"in1_max":1.100}}}`
 
 func TestDiskSensorsAreNeverAsked(t *testing.T) {
 	w := world(t)
@@ -475,8 +476,17 @@ func TestDiskSensorsAreNeverAsked(t *testing.T) {
 	hwmon(t, w, "hwmon3", "nct6775", "platform/nct6775.656")
 	hwmon(t, w, "hwmon4", "nvme", "pci0000:00/0000:01:00.0/nvme/nvme0")
 	standIn(t, w, "sensors", sensorsOut)
-	_, err := newSampler().sensors()
+	both, err := newSampler().sensors()
 	must(t, err)
+	got := byID(both)
+	if got["sensor.coretemp-isa-0000.Package id 0.temp1_input"].v != 45 || got["sensor.nct6775-isa-0290.fan1.fan1_input"].v != 900 {
+		t.Fatalf("a chip is missing: %+v", both)
+	}
+	for _, bad := range []string{"", "{} {", "{} x"} {
+		if _, err := sensorReadings([]byte(bad), nil); err == nil {
+			t.Fatalf("%q was taken as an answer", bad)
+		}
+	}
 	if got := calls(w, "sensors"); got != "-j coretemp-* nct6775-*\n" {
 		t.Fatalf("sensors was called with %q", got)
 	}

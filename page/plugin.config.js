@@ -7,7 +7,7 @@ export default {
   name: 'history',
   displayName: 'History',
   description: 'Graphs of processor, memory, network, temperatures, voltages, fans, UPS and pool use over time.',
-  version: '2027.101.1',
+  version: '2027.101.2',
   // Empty: the Plugins page then draws the package's icon.png, the picture the hub shows.
   icon: '',
   // MOS offers this plugin as a card on the Dashboard.
