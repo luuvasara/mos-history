@@ -4,6 +4,10 @@
 
 History graphs for [MOS](https://docs.mos-official.net/), the Modular Operating System for NAS and homelab servers: CPU load, memory, network, temperature, voltage, fan speed, UPS and pool usage over time. A plugin that remembers the readings of the server and draws them over 1 hour, 24 hours, 7 days or 30 days, on its own page and on a Dashboard card.
 
+## Why this plugin
+
+MOS 0.6.4 draws processor load and network traffic while the Dashboard is open, and keeps no history of temperatures, UPS values or pool use. If the server ran hot last night, there is nothing to look at in the morning. The usual answer is a monitoring stack with its own database, which is a lot to run for one server.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/screenshot-1-dark.png">
   <img src="images/screenshot-1.png" alt="Graphs of a day of readings, with limit lines and gaps">
